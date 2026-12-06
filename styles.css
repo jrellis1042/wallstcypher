@@ -300,6 +300,9 @@ input[type=email]{font:inherit;min-height:44px}
 .sotw-head .marker{font-size:19px;color:var(--pink);font-family:"Rubik Spray Paint","Permanent Marker",cursive;text-shadow:2px 2px 0 rgba(20,16,14,.6)}
 .sotw-head .small{color:#5D5546}
 .history-line{border-left:4px solid var(--pink);padding-left:10px;font-weight:700}
+.fact-line{border-left:4px solid var(--teal);padding-left:10px;font-weight:700}
+.sotw-start{margin:18px auto 0;max-width:520px;text-align:left}
+.sotw-start h3{font-size:18px}
 /* ---------- Gateway 1 ceremony ---------- */
 .modal .box.ceremony{max-width:560px}
 .certificate{border:3px double var(--gold);border-radius:14px;padding:18px 14px;margin:14px 0;background:var(--bg)}
@@ -307,6 +310,8 @@ input[type=email]{font:inherit;min-height:44px}
 .cert-name{font-family:"Bungee",sans-serif;font-size:30px;line-height:1.15;margin:8px 0 4px;color:var(--ink)}
 .cert-line{font-weight:700}
 .cert-meta{font-size:13px;color:var(--muted);margin-top:8px;font-weight:700}
+.cert-ready{font-size:13px;font-weight:800;color:var(--gold);margin-top:6px}
+.cert-note{font-size:13px;font-weight:700;color:var(--ink);margin-top:10px;padding-top:10px;border-top:2px dashed var(--gold)}
 /* ---------- Family leaderboard ---------- */
 .leader-first{background:var(--gold)}
 .leader-first td{color:#16130E}
@@ -349,3 +354,33 @@ input[type=email]{font:inherit;min-height:44px}
    ("$12,345.67") could push the page wider than the screen. Scroll
    inside the table's own box instead. */
 #holdings-table{overflow-x:auto}
+
+/* ---------- Dec 6, 2026 mobile polish — header pills + sticky-header offset ---------- */
+/* ISSUE 1 — header pills wrapped onto two rows at phone width. At ≤640px
+   the topbar is now one non-wrapping row: the logo and the two buttons
+   stay fixed, the .hud chips shrink and scroll horizontally inside the
+   leftover space instead of wrapping mid-row. Scoped to .topbar so the
+   front-door Owners button, the start-screen chips and the order Cancel
+   buttons (same .icon-btn / .chip classes) are untouched. */
+/* ISSUE 2 — the sticky .topbar covered the top edge of section headings
+   while scrolling. scroll-padding-top on html (76px = 62px measured
+   topbar height + 14px breathing room) keeps every scroll-to landing
+   clear of the header; scroll-margin-top on .panel / .panel>h2 does the
+   same for the tab sections and their headings directly. Desktop topbar
+   height: 40px tallest item (.icon-btn min-height) + 20px .topbar-in
+   padding + 2px border = 62px. Phone topbar after the shrink below:
+   36px + 16px + 2px = 54px, so 76px clears both. Only .topbar is
+   sticky; .modal / .toast are fixed overlays, not scroll targets —
+   nothing else needs the treatment. */
+html{scroll-padding-top:76px}
+.panel{scroll-margin-top:76px}
+.panel>h2{scroll-margin-top:76px}
+@media(max-width:640px){
+  .topbar-in{flex-wrap:nowrap;gap:8px;padding:8px 12px}
+  .topbar .logo{font-size:15px;flex:none;white-space:nowrap}
+  .topbar .spacer{display:none}
+  .hud{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .hud::-webkit-scrollbar{display:none}
+  .topbar .chip{font-size:12px;padding:5px 9px;white-space:nowrap;flex:none}
+  .topbar .icon-btn{font-size:13px;padding:7px 11px;min-height:36px;white-space:nowrap;flex:none}
+}

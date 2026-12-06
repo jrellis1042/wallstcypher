@@ -65,6 +65,9 @@
     loginProfile: (username, pin) => rpc('loginprofile', { p_username: username, p_pin: pin }),
     getSession: (token) => rpc('getsession', { p_token: token }),
     completeLevel: (token, level) => rpc('completelevel', { p_token: token, p_level: level }),
+    // Gateway 1 ceremony shown-once flag (best effort from the client —
+    // a missing RPC must never break the game; see app.js).
+    markCeremonyShown: (token) => rpc('markceremonyshown', { p_token: token }),
     updateTier: (token, tier) => rpc('updatetier', { p_token: token, p_tier: tier }),
     walletMove: (token, kind, amount) => rpc('walletmove', { p_token: token, p_kind: kind, p_amount: amount }),
     paperTrade: (token, ticker, side, qty, price) =>
@@ -81,6 +84,7 @@
       rpc('setupowner', { p_name: name, p_owner_id: owner_id, p_access_code: access_code }),
     loginOwner: (owner_id, access_code) => rpc('loginowner', { p_owner_id: owner_id, p_access_code: access_code }),
     getOwnerDashboard: (owner_token) => rpc('getownerdashboard', { p_owner_token: owner_token }),
+    getFamilyLeaderboard: (token) => rpc('getfamilyleaderboard', { p_token: token }),
     resetPlayerPin: (owner_token, username, pin) =>
       rpc('resetplayerpin', { p_owner_token: owner_token, p_username: username, p_new_pin: pin }),
     // Self-serve email recovery (Nov 21, 2026): the player resets their

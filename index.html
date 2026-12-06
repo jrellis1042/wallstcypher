@@ -122,6 +122,7 @@
       <h1 id="start-title">You're in!</h1>
       <p class="marker" style="color:var(--pink);font-size:19px" id="start-sub">The cypher is yours. Let's run it.</p>
       <div class="chips" id="start-chips"></div>
+      <div id="sotw-start" class="sotw sotw-start"></div>
       <p><button type="button" class="btn" id="btn-start-game" style="max-width:420px;font-size:20px;padding:18px 30px">▶ START GAME</button></p>
       <p><button type="button" class="btn ghost" id="btn-change-tier" style="max-width:420px">Change difficulty tier</button></p>
       <p><button type="button" class="btn ghost" id="btn-recovery-manage" style="max-width:420px">📧 Recovery email</button></p>
@@ -282,6 +283,9 @@
       <div id="skills-list"></div>
       <h3 style="margin-top:16px">Achievements</h3>
       <div class="award-grid" id="awards-grid"></div>
+      <h3 style="margin-top:16px">🏆 Family Leaderboard</h3>
+      <p class="sub">Family only — ranked by level, then practice account value, then discipline score.</p>
+      <div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>Tier</th><th>Level</th><th>Practice account</th><th>Discipline</th><th>Trader Ready</th></tr></thead><tbody id="family-leaderboard"></tbody></table></div>
     </section>
   </div>
 </div>
@@ -368,7 +372,7 @@
         <div class="panel"><h3>Live activity</h3><div class="feed" id="owner-feed"></div></div>
         <div class="panel"><h3>Traffic by screen</h3><canvas id="traffic-chart" width="520" height="190"></canvas><div id="owner-traffic"></div></div>
       </div>
-      <div class="panel"><h3>🏆 Family Leaderboard — last 7 days</h3><p class="sub" id="owner-leaderboard-note">Ranked by XP earned in the last 7 days — not total XP. Everyone starts fresh every week.</p><div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>Tier</th><th>XP this week</th><th>Levels this week</th><th>Level</th></tr></thead><tbody id="owner-leaderboard"></tbody></table></div></div>
+      <div class="panel"><h3>🏆 Family Leaderboard</h3><p class="sub" id="owner-leaderboard-note">Ranked by level, then practice account value, then discipline score — family profiles only.</p><div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>Tier</th><th>XP this week</th><th>Levels this week</th><th>Level</th></tr></thead><tbody id="owner-leaderboard"></tbody></table></div></div>
       <div class="panel"><h3>✊ Black History Spotlight — this week</h3><p class="sub">The true story the kids are learning this week — for the whole family to see.</p><div class="history"><div class="kicker spray">✊ Our history</div><h3 id="owner-hist-title">—</h3><p id="owner-hist-body">—</p><p class="link" id="owner-hist-take">—</p></div></div>
       <div class="panel"><h3>🔑 Reset a player's PIN</h3><p class="sub">Forgot PIN? Enter the player's username and a new 4-digit PIN. Their levels, XP and practice wallet stay exactly as they are.</p><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:end"><div><label for="reset-user">Username</label><input type="text" id="reset-user" maxlength="20" autocomplete="off" style="max-width:220px"></div><div><label for="reset-pin">New 4-digit PIN</label><input type="password" id="reset-pin" maxlength="4" inputmode="numeric" placeholder="••••" autocomplete="off" style="max-width:140px"></div><button type="button" class="btn dark" id="btn-reset-pin" style="width:auto">Reset PIN</button></div><div class="err" id="err-reset"></div><p class="small" id="reset-ok"></p></div>
       <div class="panel"><h3>Player roster</h3><div style="overflow:auto"><table class="owner-table"><thead><tr><th>Player</th><th>Tier</th><th>Level</th><th>XP</th><th>XP this week</th><th>Levels this week</th><th>Stars</th><th>Practice balance</th><th>Discipline</th><th>Trader Ready</th></tr></thead><tbody id="owner-roster"></tbody></table></div></div>
@@ -401,6 +405,8 @@
     <div class="cert-name" id="ceremony-name">—</div>
     <div class="cert-line">cleared Level 25 — Gateway 1 — and unlocked the Live Desk</div>
     <div class="cert-meta" id="ceremony-meta">—</div>
+    <div class="cert-ready">25 of 200 levels — on the road to Trader Ready</div>
+    <div class="cert-note">Rashad — your kids just cleared the first gate on the road to owning a piece of the market. This is the game doing exactly what you built it to do.</div>
   </div>
   <div class="history" style="text-align:left;margin-top:16px"><div class="kicker spray">✊ Our history — Level 25's story</div><h3 id="ceremony-hist-title">—</h3><p id="ceremony-hist-body">—</p><p class="link" id="ceremony-hist-take">—</p></div>
   <p class="small">Real market prices now — AAPL, MSFT, NVDA, AMZN, TSLA, META, GOOGL, AMD. Practice cap $500. Practice funds only, always.</p>

@@ -61,6 +61,11 @@ create table if not exists public.cypher_progress (
   updated_at timestamptz not null default now()
 );
 
+-- Gateway 1 ceremony shown-once flag (level 25). The ceremony fires once
+-- per profile; the client checks getsession's progress JSON first and
+-- keeps a per-profile localStorage key as a fallback.
+alter table public.cypher_progress add column if not exists gateway1_ceremony_shown boolean not null default false;
+
 create table if not exists public.cypher_holdings (
   profile_id uuid    not null references public.cypher_profiles (id) on delete cascade,
   ticker     text    not null,
@@ -795,6 +800,7 @@ begin
       'recovery_prompted', (r.recovery_prompted_at is not null)),
     'progress', jsonb_build_object(
       'level', pg.level, 'xp', pg.xp, 'stars', pg.stars,
+      'gateway1_ceremony_shown', coalesce(pg.gateway1_ceremony_shown, false),
       'skills', coalesce(pg.skills, '{}'::jsonb),
       'discipline_score', public._cypher_discipline(v_profile_id),
       'trader_ready', public._cypher_trader_ready(v_profile_id),
@@ -877,6 +883,21 @@ begin
     'level', p_level, 'xp', v_xp, 'stars', v_stars, 'xp_gain', v_xp_gain,
     'gateway', public._cypher_gateway(p_level),
     'trader_ready', public._cypher_trader_ready(v_profile_id));
+end;
+$$;
+
+-- Mark the Gateway 1 ceremony shown for the caller's profile (idempotent).
+-- Session-auth via _cypher_auth; the frontend calls this best-effort right
+-- after showing the level-25 ceremony, so it fires once per profile.
+create or replace function public.markceremonyshown(p_token text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_profile_id uuid := public._cypher_auth(p_token);
+begin
+  update public.cypher_progress
+     set gateway1_ceremony_shown = true, updated_at = now()
+   where profile_id = v_profile_id;
+  return jsonb_build_object('ok', true);
 end;
 $$;
 
@@ -1510,19 +1531,25 @@ begin
         from (select kind, count(*) as n
                 from public.cypher_events group by 1) s),
       '[]'::jsonb),
-    -- FAMILY LEADERBOARD — ranked by XP earned in the last 7 days
-    -- (weekly_xp desc), NOT by total XP, so every week starts fresh.
-    -- Ties break on levels completed this week, then total level, then XP.
+    -- FAMILY LEADERBOARD — family profiles only (p.is_family), ranked by
+    -- level desc, then practice account value desc, then discipline desc.
+    -- weekly_xp / weekly_levels are still computed and returned (harmless),
+    -- but they no longer decide the ranking.
     'leaderboard', coalesce((
       select jsonb_agg(jsonb_build_object(
                'username', p.username, 'display_name', p.display_name,
                'tier', p.tier, 'level', pr.level, 'xp', pr.xp,
+               'account_value', public._cypher_account_value(p.id),
+               'discipline_score', public._cypher_discipline(p.id),
                'weekly_xp', coalesce(w.weekly_xp, 0),
                'weekly_levels', coalesce(w.weekly_levels, 0))
-             order by coalesce(w.weekly_xp, 0) desc, coalesce(w.weekly_levels, 0) desc, pr.level desc, pr.xp desc)
+             order by pr.level desc,
+                      public._cypher_account_value(p.id) desc,
+                      public._cypher_discipline(p.id) desc)
         from public.cypher_profiles p
         join public.cypher_progress pr on pr.profile_id = p.id
-        left join weekly w on w.profile_id = p.id),
+        left join weekly w on w.profile_id = p.id
+       where p.is_family),
       '[]'::jsonb),
     'roster', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -1554,6 +1581,69 @@ begin
   );
 end;
 $$;
+
+-- ============================================================================
+-- FAMILY LEADERBOARD (added Dec 6, 2026)
+--
+-- Family membership is EXPLICIT — a boolean flag on the profile, never a
+-- name guess. Only is_family = true profiles appear on the Family
+-- Leaderboard, in the game (Awards tab) and in the Owners Portal.
+-- Ranking everywhere: level desc, then practice account value desc
+-- (_cypher_account_value), then discipline score desc (_cypher_discipline).
+-- ============================================================================
+
+alter table public.cypher_profiles
+  add column if not exists is_family boolean not null default false;
+
+-- Owner-only: set or clear the family flag for one player by username.
+-- Returns {ok: true}. Unknown/bad username gives the same generic error
+-- as resetplayerpin (no user enumeration).
+create or replace function public.setfamilyflag(p_owner_token text, p_username text, p_is_family boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare
+  v_owner_id uuid := public._cypher_owner_auth(p_owner_token);
+  v_username text := lower(trim(p_username));
+  v_id uuid;
+begin
+  if v_username !~ '^[a-z0-9_]{3,20}$' then
+    raise exception 'no player found with that username';
+  end if;
+  update public.cypher_profiles set is_family = p_is_family
+   where username = v_username returning id into v_id;
+  if v_id is null then
+    raise exception 'no player found with that username';
+  end if;
+  return jsonb_build_object('ok', true, 'username', v_username, 'is_family', p_is_family);
+end;
+$$;
+
+-- Family leaderboard for the in-game Awards tab. Any signed-in player
+-- may read it (session token required); it returns ONLY family-flagged
+-- profiles — no PINs, hashes, or session tokens. Ordered by level desc,
+-- practice account value desc, discipline score desc.
+create or replace function public.getfamilyleaderboard(p_token text)
+returns jsonb language plpgsql security definer set search_path = public as $$
+begin
+  perform public._cypher_auth(p_token);
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'username', p.username, 'display_name', p.display_name,
+             'tier', p.tier, 'level', pr.level, 'xp', pr.xp,
+             'account_value', public._cypher_account_value(p.id),
+             'discipline_score', public._cypher_discipline(p.id),
+             'trader_ready', public._cypher_trader_ready(p.id))
+           order by pr.level desc,
+                    public._cypher_account_value(p.id) desc,
+                    public._cypher_discipline(p.id) desc)
+      from public.cypher_profiles p
+      join public.cypher_progress pr on pr.profile_id = p.id
+     where p.is_family),
+    '[]'::jsonb);
+end;
+$$;
+
+grant execute on function public.setfamilyflag(text, text, boolean) to anon, authenticated;
+grant execute on function public.getfamilyleaderboard(text) to anon, authenticated;
 
 -- ============================================================================
 -- EMAIL RECOVERY (added Nov 21, 2026 — Rashad: "Account recovery should
@@ -1774,6 +1864,7 @@ grant execute on function public.createprofile(text, text, text, text) to anon, 
 grant execute on function public.loginprofile(text, text) to anon, authenticated;
 grant execute on function public.getsession(text) to anon, authenticated;
 grant execute on function public.completelevel(text, integer) to anon, authenticated;
+grant execute on function public.markceremonyshown(text) to anon, authenticated;
 grant execute on function public.updatetier(text, text) to anon, authenticated;
 grant execute on function public.walletmove(text, text, numeric) to anon, authenticated;
 grant execute on function public.papertrade(text, text, text, numeric, numeric) to anon, authenticated;

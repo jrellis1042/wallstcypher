@@ -27,15 +27,23 @@
   // naturally (Apple / Amazon); the rest carry no forced tie.
   var STOCK_OF_WEEK = {
     AAPL: { story: 'Apple makes the iPhone, the iPad, and the Mac — the phones and computers a lot of us carry every day. People tap, type, draw, and make music on them. When you buy a share of Apple, you own a tiny piece of the company that makes those tools.',
+      fact: 'Apple started in a garage! Steve Jobs and his friend Steve Wozniak built the very first Apple computer by hand in 1976.',
       history: 'In Greenwood, Tulsa — Black Wall Street — ownership was the whole point: own a piece of something real. A share of Apple is the same idea, one tiny slice at a time.' },
-    MSFT: { story: 'Microsoft makes Windows, the system that runs a lot of school and library computers, and Xbox, the game console. It also makes the tools grown-ups use to write, count, and plan at work. A share of Microsoft is a tiny piece of the company behind the computers and the games.' },
-    NVDA: { story: 'NVIDIA makes the special chips that draw the pictures in video games and movies — the race cars, the explosions, the whole world on the screen. Without those chips, games would look flat and slow. A share of NVIDIA is a tiny piece of the company that draws the game world.' },
+    MSFT: { story: 'Microsoft makes Windows, the system that runs a lot of school and library computers, and Xbox, the game console. It also makes the tools grown-ups use to write, count, and plan at work. A share of Microsoft is a tiny piece of the company behind the computers and the games.',
+      fact: 'Microsoft’s founder Bill Gates wrote his first computer program when he was just 13 years old — a game of tic-tac-toe!' },
+    NVDA: { story: 'NVIDIA makes the special chips that draw the pictures in video games and movies — the race cars, the explosions, the whole world on the screen. Without those chips, games would look flat and slow. A share of NVIDIA is a tiny piece of the company that draws the game world.',
+      fact: 'NVIDIA was dreamed up over breakfast at a Denny’s diner — the three founders sketched the idea there in 1993.' },
     AMZN: { story: 'Amazon is the store that comes to your door. You pick something on a phone or computer, and a truck brings it to your house. A share of Amazon is a tiny piece of the biggest door-to-door store in the world.',
+      fact: 'Amazon started in a garage too — in 1994 it sold only books, and the very first book it ever sold was a book about thinking and puzzles.',
       history: 'Madam C.J. Walker built an empire selling hair products door to door, one customer at a time — and became one of the first Black women millionaires. Amazon is the same idea, grown huge: bring the store to the people.' },
-    TSLA: { story: 'Tesla makes electric cars — cars that plug in like a phone instead of drinking gasoline. They are quiet, quick, and they leave no smoke behind. A share of Tesla is a tiny piece of the company betting the future drives electric.' },
-    META: { story: 'Meta runs Facebook, Instagram, and WhatsApp — the apps families use to share photos, call grandma, and keep up with cousins far away. A share of Meta is a tiny piece of the company that keeps people connected.' },
-    GOOGL: { story: 'Google is the search box — ask it a question and it finds the answer. Alphabet is the company that owns Google, plus YouTube, where the whole world watches and learns. A share of Alphabet is a tiny piece of the company that helps everyone look things up.' },
-    AMD: { story: 'AMD makes the chips inside game consoles and computers — the brains that do the thinking while you play. When a game loads fast and runs smooth, an AMD chip is often doing the work. A share of AMD is a tiny piece of the company that powers the play.' }
+    TSLA: { story: 'Tesla makes electric cars — cars that plug in like a phone instead of drinking gasoline. They are quiet, quick, and they leave no smoke behind. A share of Tesla is a tiny piece of the company betting the future drives electric.',
+      fact: 'Tesla is named after Nikola Tesla, an inventor who worked with electricity more than 100 years ago.' },
+    META: { story: 'Meta runs Facebook, Instagram, and WhatsApp — the apps families use to share photos, call grandma, and keep up with cousins far away. A share of Meta is a tiny piece of the company that keeps people connected.',
+      fact: 'Facebook started in a college dorm room in 2004 — Mark Zuckerberg built the first version with his roommates.' },
+    GOOGL: { story: 'Google is the search box — ask it a question and it finds the answer. Alphabet is the company that owns Google, plus YouTube, where the whole world watches and learns. A share of Alphabet is a tiny piece of the company that helps everyone look things up.',
+      fact: 'Google is named after “googol” — a number that is a 1 followed by 100 zeroes!' },
+    AMD: { story: 'AMD makes the chips inside game consoles and computers — the brains that do the thinking while you play. When a game loads fast and runs smooth, an AMD chip is often doing the work. A share of AMD is a tiny piece of the company that powers the play.',
+      fact: 'AMD’s chips power both the PlayStation 5 and the Xbox Series X — the two big game consoles!' }
   };
   // Deterministic weekly rotation: every player sees the same pick.
   // Weeks count from the first Monday of 2026 (Jan 5), in UTC, so the
@@ -253,6 +261,7 @@
       '<span class="chip">' + pr.stars + ' ★ Stars</span>' +
       '<span class="chip">Wallet ' + money(w.balance) + ' (practice)</span>' +
       '<span class="chip">' + esc(p.tier) + '</span>';
+    renderStartSotw();
   }
   function goStart() { showOnly('screen-start'); }
   function goApp(tab) { showOnly('screen-app'); switchTab(tab || 'map'); }
@@ -391,7 +400,7 @@
     try {
       var r = await Api.completeLevel(state.token, lv.n);
       await refreshSession();
-      if (lv.n === 25) { showGatewayCeremony(lv, r); logEvent('level_complete', { level: lv.n }); return; }
+      if (lv.n === 25 && !ceremony25Shown()) { showGatewayCeremony(lv, r); logEvent('level_complete', { level: lv.n }); return; }
       $('modal-emoji').textContent = lv.boss ? '👑' : '🎉';
       $('modal-title').textContent = 'Level ' + lv.n + ' complete!';
       $('modal-body').textContent = '+' + r.xp_gain + ' XP · ' + r.stars + ' star' + (r.stars === 1 ? '' : 's') + ' · Level ' + r.level + ' of 200.' +
@@ -408,6 +417,30 @@
   // the 'gateway_unlocked' note into the Owners Portal activity feed
   // (see completelevel in schema.sql). The gateway lock itself is
   // untouched — the server still enforces level 25 before the Live Desk.
+  //
+  // Shown once per profile: the server flag (progress.gateway1_ceremony_shown,
+  // set by markceremonyshown) is the source of truth, with a per-profile
+  // localStorage key as a fallback until the SQL migration lands. If the
+  // ceremony was already shown, completeCurrentLevel falls through to the
+  // regular level-complete modal instead.
+  function ceremony25Shown() {
+    if (state.progress && state.progress.gateway1_ceremony_shown) return true;
+    var pid = state.profile && state.profile.profile_id;
+    if (pid) {
+      try { if (localStorage.getItem('wsc_ceremony25_' + pid)) return true; } catch (e) { /* private mode */ }
+    }
+    return false;
+  }
+  function markCeremony25Shown() {
+    var pid = state.profile && state.profile.profile_id;
+    if (pid) {
+      try { localStorage.setItem('wsc_ceremony25_' + pid, '1'); } catch (e) { /* private mode */ }
+    }
+    // Best effort — never break the game if the RPC doesn't exist yet
+    // (migration pending): the localStorage key above already guards
+    // this device, and the server flag catches the next sign-in.
+    Api.markCeremonyShown(state.token).catch(function () { /* migration pending */ });
+  }
   function showGatewayCeremony(lv, r) {
     var p = state.profile;
     $('ceremony-name').textContent = p ? p.display_name : 'Trader';
@@ -422,6 +455,7 @@
       $('ceremony-hist-take').textContent = lv.historyTakeaway;
     }
     $('ceremony-modal').classList.add('show');
+    markCeremony25Shown();
   }
 
   // ---------- tabs ----------
@@ -481,6 +515,7 @@
     var el = $('sotw'); if (!el) return;
     var pick = stockOfWeek();
     var info = STOCK_OF_WEEK[pick.ticker] || {};
+    var unlocked = !!(state.progress && state.progress.level >= 25);
     var weekStr = pick.weekOf.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
     var priceHtml = '<p class="small">Real price unavailable right now — no price is shown rather than a fake one. The story below is still this week\u2019s pick.</p>';
     // Refresh the server cache from the fresh quotes file first (Nov 21,
@@ -502,12 +537,51 @@
       '<h3>' + esc(pick.ticker) + ' — ' + esc(COMPANY_NAMES[pick.ticker] || pick.ticker) + '</h3>' +
       priceHtml +
       '<p>' + esc(info.story || '') + '</p>' +
+      (info.fact ? '<p class="fact-line">🤔 Fun fact: ' + esc(info.fact) + '</p>' : '') +
       (info.history ? '<p class="history-line">✊ Our history: ' + esc(info.history) + '</p>' : '') +
       '<p class="small">A story, not a tip — this is not a promise the price will go up. Practice funds only.</p>' +
       '<p class="small">Next week: <b>' + esc(pick.nextTicker) + ' — ' + esc(COMPANY_NAMES[pick.nextTicker] || pick.nextTicker) + '</b></p>' +
-      '<p><button type="button" class="btn dark" id="sotw-desk" style="max-width:340px">See ' + esc(pick.ticker) + ' on the Live Desk →</button></p>';
+      (unlocked
+        ? '<p><button type="button" class="btn dark" id="sotw-desk" style="max-width:340px">See ' + esc(pick.ticker) + ' on the Live Desk →</button></p>'
+        : '<p><button type="button" class="btn dark" id="sotw-desk" style="max-width:460px">🔒 Live Desk opens at level 25 — practice it on the Trade Floor meanwhile</button></p>');
     var btn = $('sotw-desk');
-    if (btn) btn.addEventListener('click', function () { switchTab('livedesk'); });
+    if (btn) btn.addEventListener('click', function () {
+      if (unlocked) {
+        state.liveTicker = pick.ticker;
+        switchTab('livedesk');
+        // loadLive() fetches before renderLive(); wait for the feed, then
+        // open this ticker's detail panel and scroll to it.
+        var tries = 0;
+        var iv = setInterval(function () {
+          tries++;
+          if (state.live) { clearInterval(iv); renderLiveDetail(); var d = $('live-detail'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          else if (tries > 40) { clearInterval(iv); }
+        }, 250);
+      } else {
+        var g = $('sim-grid'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  }
+  // ---------- Stock of the Week on the start screen ----------
+  // Compact card on the "YOU'RE IN" screen — same pick as the Trade Floor
+  // card, from the same stockOfWeek() call, so the two can never disagree.
+  // No price here; the story is the point, and the button jumps to the
+  // full card on the Trade Floor.
+  function renderStartSotw() {
+    var el = $('sotw-start'); if (!el) return;
+    var pick = stockOfWeek();
+    var info = STOCK_OF_WEEK[pick.ticker] || {};
+    var weekStr = pick.weekOf.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    el.innerHTML =
+      '<div class="sotw-head"><span class="marker spray">⭐ Stock of the Week</span><span class="small">Week of ' + esc(weekStr) + '</span></div>' +
+      '<h3>' + esc(pick.ticker) + ' — ' + esc(COMPANY_NAMES[pick.ticker] || pick.ticker) + '</h3>' +
+      '<p>' + esc(info.story || '') + '</p>' +
+      '<p><button type="button" class="btn dark" id="sotw-start-go" style="max-width:340px">See it on the Trade Floor →</button></p>';
+    var btn = $('sotw-start-go');
+    if (btn) btn.addEventListener('click', function () {
+      goApp('tradefloor');
+      setTimeout(function () { var c = $('sotw'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+    });
   }
   function renderSimDetail() {
     var sym = state.simTicker; if (!sym || !state.sim) return;
@@ -762,6 +836,30 @@
       try { got = a[3](state); } catch (e) { got = false; }
       return '<div class="award' + (got ? ' earned' : '') + '"><span class="emoji">' + a[0] + '</span><b>' + esc(a[1]) + '</b><span>' + esc(a[2]) + '</span><br><b>' + (got ? '✓ Earned' : 'Not yet') + '</b></div>';
     }).join('');
+    renderFamilyLeaderboard();
+  }
+
+  // ---------- family leaderboard (Awards tab) ----------
+  // Family only, ranked by level, then practice account value, then
+  // discipline score. Served by getfamilyleaderboard(); if the RPC is
+  // not deployed yet the call fails and the board shows one friendly
+  // line instead — the rest of the Awards tab keeps working.
+  async function renderFamilyLeaderboard() {
+    var el = $('family-leaderboard');
+    if (!el) return;
+    if (!state.token) {
+      el.innerHTML = '<tr><td colspan="7">Family standings refresh with the next update.</td></tr>';
+      return;
+    }
+    try {
+      var rows = await Api.getFamilyLeaderboard(state.token);
+      var medals = ['🥇', '🥈', '🥉'];
+      el.innerHTML = (rows || []).map(function (r, i) {
+        return '<tr' + (i === 0 ? ' class="leader-first"' : '') + '><td><b>' + (medals[i] || ('#' + (i + 1))) + '</b></td><td><b>' + esc(r.display_name) + '</b></td><td>' + esc(r.tier) + '</td><td>Level ' + r.level + '</td><td>' + money(r.account_value) + '</td><td>' + (r.discipline_score != null ? r.discipline_score : '—') + '</td><td>' + (r.trader_ready ? '🎓 Yes' : '—') + '</td></tr>';
+      }).join('') || '<tr><td colspan="7">No family standings yet — play a level to get on the board.</td></tr>';
+    } catch (e) {
+      el.innerHTML = '<tr><td colspan="7">Family standings refresh with the next update.</td></tr>';
+    }
   }
 
   // ---------- owners portal ----------
@@ -804,17 +902,15 @@
           (det.screen ? ' · ' + esc(det.screen) : '') +
           (det.note ? '<br><span class="small">' + esc(det.note) + '</span>' : '') + '</div><time>' + new Date(a.created_at).toLocaleString() + '</time></div>';
       }).join('') || '<p class="small">No activity yet.</p>';
-      // Family leaderboard — ranked by XP earned in the last 7 days
-      // (the server orders it); rank is the row position.
+      // Family leaderboard — family profiles only, ranked by level, then
+      // practice account value, then discipline score (the server orders
+      // it); rank is the row position.
       var lb = d.leaderboard || [];
       var medals = ['🥇', '🥈', '🥉'];
-      var topXp = lb.length ? lb[0].weekly_xp : 0;
       $('owner-leaderboard').innerHTML = lb.map(function (r, i) {
         return '<tr' + (i === 0 && r.weekly_xp > 0 ? ' class="leader-first"' : '') + '><td><b>' + (medals[i] || ('#' + (i + 1))) + '</b></td><td><b>' + esc(r.display_name) + '</b><br><small>@' + esc(r.username) + '</small></td><td>' + esc(r.tier) + '</td><td><b>+' + r.weekly_xp + ' XP</b></td><td>' + r.weekly_levels + '</td><td>Level ' + r.level + '</td></tr>';
       }).join('') || '<tr><td colspan="6">No players yet.</td></tr>';
-      $('owner-leaderboard-note').textContent = topXp > 0
-        ? 'Ranked by XP earned in the last 7 days — not total XP. Everyone starts fresh every week.'
-        : 'No levels completed in the last 7 days yet — the board resets every week, so the next level anyone clears takes the lead.';
+      $('owner-leaderboard-note').textContent = 'Ranked by level, then practice account value, then discipline score — family profiles only.';
       // Black History Spotlight — one true story a week, for the whole
       // family to see. Same weekly rotation as Stock of the Week, so every
       // player and parent sees the same card. No server change: the card
