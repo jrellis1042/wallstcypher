@@ -361,7 +361,16 @@ input[type=email]{font:inherit;min-height:44px}
    stay fixed, the .hud chips shrink and scroll horizontally inside the
    leftover space instead of wrapping mid-row. Scoped to .topbar so the
    front-door Owners button, the start-screen chips and the order Cancel
-   buttons (same .icon-btn / .chip classes) are untouched. */
+   buttons (same .icon-btn / .chip classes) are untouched.
+   Dec 6, ~04:00 — the first chip still clipped at rest ("Level 1/20"):
+   logo + two buttons + gaps + padding left the .hud only ~45px wide at
+   ~430px while "Level 1/200" needs ~92px, so the chip was wider than
+   its window (not a scroll-position problem — scrollLeft is already 0).
+   Fix: shrink the fixed items (logo 15→12px, buttons 13px/11px pad →
+   12px/8px pad, gap 8→6px, side padding 12→10px) and the chips a touch
+   (12→11px, 9→8px side pad), freeing ~60px so the .hud window clears
+   one full chip at rest with a peek of the next. Row stays single and
+   non-wrapping; min-height 36px tap targets untouched. */
 /* ISSUE 2 — the sticky .topbar covered the top edge of section headings
    while scrolling. scroll-padding-top on html (76px = 62px measured
    topbar height + 14px breathing room) keeps every scroll-to landing
@@ -376,11 +385,11 @@ html{scroll-padding-top:76px}
 .panel{scroll-margin-top:76px}
 .panel>h2{scroll-margin-top:76px}
 @media(max-width:640px){
-  .topbar-in{flex-wrap:nowrap;gap:8px;padding:8px 12px}
-  .topbar .logo{font-size:15px;flex:none;white-space:nowrap}
+  .topbar-in{flex-wrap:nowrap;gap:6px;padding:8px 10px}
+  .topbar .logo{font-size:12px;flex:none;white-space:nowrap}
   .topbar .spacer{display:none}
   .hud{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .hud::-webkit-scrollbar{display:none}
-  .topbar .chip{font-size:12px;padding:5px 9px;white-space:nowrap;flex:none}
-  .topbar .icon-btn{font-size:13px;padding:7px 11px;min-height:36px;white-space:nowrap;flex:none}
+  .topbar .chip{font-size:11px;padding:5px 8px;white-space:nowrap;flex:none}
+  .topbar .icon-btn{font-size:12px;padding:6px 8px;min-height:36px;white-space:nowrap;flex:none}
 }
