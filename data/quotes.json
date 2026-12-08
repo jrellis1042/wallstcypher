@@ -1,14 +1,14 @@
 {
-  "asOf": "2026-12-05T03:00:39.049Z",
+  "asOf": "2026-12-08T01:48:30.418Z",
   "marketState": "CLOSED",
   "tickers": {
     "AAPL": {
-      "price": 345.87,
+      "price": 349.46,
       "prevClose": 346.85,
       "open": 349.76,
       "high": 350.92,
       "low": 344.27,
-      "changePct": -0.28,
+      "changePct": 0.75,
       "candles": [
         [
           1789133400000,
@@ -493,12 +493,12 @@
       ]
     },
     "MSFT": {
-      "price": 450,
+      "price": 458.57,
       "prevClose": 467.11,
       "open": 457.95,
       "high": 459.16,
       "low": 446.13,
-      "changePct": -3.66,
+      "changePct": -1.83,
       "candles": [
         [
           1789133400000,
@@ -983,12 +983,12 @@
       ]
     },
     "NVDA": {
-      "price": 138.81,
+      "price": 130.87,
       "prevClose": 150.57,
       "open": 140.05,
       "high": 141.18,
       "low": 136.51,
-      "changePct": -7.81,
+      "changePct": -13.08,
       "candles": [
         [
           1789133400000,
@@ -1473,12 +1473,12 @@
       ]
     },
     "AMZN": {
-      "price": 254.52,
+      "price": 255.26,
       "prevClose": 258.78,
       "open": 255.93,
       "high": 259.43,
       "low": 252.33,
-      "changePct": -1.65,
+      "changePct": -1.36,
       "candles": [
         [
           1789133400000,
@@ -1963,12 +1963,12 @@
       ]
     },
     "TSLA": {
-      "price": 410.65,
+      "price": 368.12,
       "prevClose": 424.76,
       "open": 420.31,
       "high": 424.57,
       "low": 408.35,
-      "changePct": -3.32,
+      "changePct": -13.33,
       "candles": [
         [
           1789133400000,
@@ -2453,12 +2453,12 @@
       ]
     },
     "META": {
-      "price": 625.7,
+      "price": 650.6,
       "prevClose": 627.51,
       "open": 631.17,
       "high": 651.29,
       "low": 622.45,
-      "changePct": -0.29,
+      "changePct": 3.68,
       "candles": [
         [
           1789133400000,
@@ -2943,12 +2943,12 @@
       ]
     },
     "GOOGL": {
-      "price": 285.39,
+      "price": 287.75,
       "prevClose": 291.71,
       "open": 289.53,
       "high": 294.42,
       "low": 283.34,
-      "changePct": -2.17,
+      "changePct": -1.36,
       "candles": [
         [
           1789133400000,
@@ -3433,12 +3433,12 @@
       ]
     },
     "AMD": {
-      "price": 451.14,
+      "price": 428.69,
       "prevClose": 490.43,
       "open": 465.19,
       "high": 466,
       "low": 441.35,
-      "changePct": -8.01,
+      "changePct": -12.59,
       "candles": [
         [
           1789133400000,
