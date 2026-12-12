@@ -98,7 +98,7 @@
     profile: null, progress: null, wallet: null, holdings: [], transactions: [],
     levels: [], sim: null, live: null, quotesFile: null,
     currentLevel: null, simTicker: null, liveTicker: null,
-    simQty: 1, liveQty: 1, lvlQty: 1, sessionOrders: [],
+    simQty: 1, liveQty: 1, lvlQty: 1, simStop: null, sessionOrders: [],
     ownerToken: localStorage.getItem('wsc_owner_token') || null,
     ownerDash: null, tab: 'map'
   };
@@ -624,16 +624,22 @@
         showMsg('sim-msg', m2, false); toast(m2); return;
       }
     }
+    // No prompt in the buy path (Dec 11, 2026 fix): Buy must buy. The old
+    // code opened a blocking prompt() for an optional stop BEFORE the
+    // trade — dismissing it (or a browser/webview that suppresses
+    // prompt()) aborted the purchase silently, which is why Trade Floor
+    // Buy looked dead while the prompt-free Level trades worked. A stop
+    // is set with the "Set a stop price" button instead (state.simStop,
+    // per ticker) and is noted on the next buy of that ticker.
     var stop = null;
-    if (side === 'buy') {
-      var v = prompt('Stop price (optional — leave blank for none). A stop keeps your risk inside the 2% rule. Current price ' + money(t.price) + ':');
-      if (v === null) return;
-      if (v.trim() !== '') { stop = parseFloat(v); if (isNaN(stop) || stop <= 0) { showMsg('sim-msg', 'That stop price is not a number — try again.', false); return; } }
+    if (side === 'buy' && state.simStop && state.simStop.ticker === sym) {
+      stop = state.simStop.price;
     }
     try {
       // papertrade has no stop argument in the RPC; a stop is recorded on
       // Live Desk orders. For the Trade Floor we trade at the shown price.
       var r = await Api.paperTrade(state.token, sym, side, state.simQty, t.price);
+      if (stop !== null) state.simStop = null; // one-shot: the set stop rode this buy
       await refreshSession(); renderSim(); renderSimDetail();
       showMsg('sim-msg', (side === 'buy' ? 'Bought ' : 'Sold ') + r.qty + ' ' + sym + ' at ' + money(r.price) + ' (SIMULATED PRACTICE). Balance ' + money(r.balance) + '.' + (stop ? ' Stop noted at ' + money(stop) + ' — set it on a Live Desk order to lock it in.' : ''), true);
       logEvent('trade', { desk: 'trade_floor', ticker: sym, side: side, qty: state.simQty, simulated: true });
@@ -1117,8 +1123,27 @@
     $('sim-buy').addEventListener('click', function () { simTrade('buy'); });
     $('sim-sell').addEventListener('click', function () { simTrade('sell'); });
     $('sim-stop').addEventListener('click', function () {
-      toast('Stops live on the Live Desk (level 25+): place an order there with a stop price to earn the stop-loss skill.');
-      switchTab('livedesk');
+      // Set the stop HERE, on the Trade Floor (Dec 11, 2026 fix): this
+      // button used to toast and switch the player to the Live Desk tab —
+      // a locked screen for anyone under level 25 — without setting
+      // anything. The stop is stored per ticker and noted on the next
+      // Buy of that ticker (see simTrade). Blank input clears it.
+      var sym = state.simTicker;
+      if (!sym || !state.sim) { showMsg('sim-msg', 'Pick a ticker first.', false); return; }
+      var t = state.sim.tickers[sym];
+      var cur = (state.simStop && state.simStop.ticker === sym) ? state.simStop.price : null;
+      var v = prompt('Stop price for ' + sym + ' — leave blank to clear. A stop keeps your risk inside the 2% rule. Current price ' + money(t.price) + (cur ? '. Stop now set at ' + money(cur) + '.' : '.'), cur ? String(cur) : '');
+      if (v === null) return;
+      if (v.trim() === '') {
+        state.simStop = null;
+        showMsg('sim-msg', 'Stop cleared for ' + sym + '.', true);
+        return;
+      }
+      var stop = parseFloat(v);
+      if (isNaN(stop) || stop <= 0) { showMsg('sim-msg', 'That stop price is not a number — try again.', false); return; }
+      state.simStop = { ticker: sym, price: stop };
+      var m = 'Stop set at ' + money(stop) + ' for ' + sym + ' — it will be noted on your next Buy of ' + sym + '.';
+      showMsg('sim-msg', m, true); toast(m);
     });
     $('live-place').addEventListener('click', placeLiveOrder);
     $('live-type').addEventListener('change', function () {
