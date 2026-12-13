@@ -393,3 +393,40 @@ html{scroll-padding-top:76px}
   .topbar .chip{font-size:11px;padding:5px 8px;white-space:nowrap;flex:none}
   .topbar .icon-btn{font-size:12px;padding:6px 8px;min-height:36px;white-space:nowrap;flex:none}
 }
+
+/* ---------- Dec 13, 2026 — Nocturnal portal pattern (Wall St. Cypher) ----------
+   Ticker at top (slow, CSS-only motion decoupled from data), mascot band
+   at cover-photo scale stretched full width on the login door, vertical
+   side tabs in the app shell, mascot holding the profile-strip info.
+   Layout is IDENTICAL at desktop and phone widths (same grid, same band);
+   only type/padding scale. Reduced motion stills everything. */
+/* Live quotes ticker — sits directly under the door marquee */
+.qticker{background:#0d2b23;color:#7be3b0;overflow:hidden;white-space:nowrap;padding:7px 0;font-family:"DM Sans",sans-serif;font-weight:800;letter-spacing:.05em;font-size:12.5px;border-top:2px solid var(--gold)}
+.qticker-track{display:inline-flex;animation:wsc-scroll 90s linear infinite;will-change:transform}
+.qticker-track span{padding-right:12px}
+@keyframes wsc-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* Mascot band — fitted mascot over a cover fill of the same art, full width */
+.mascot-band{position:relative;width:100%;max-width:1120px;margin:14px auto 0;height:min(56vw,540px);min-height:300px;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--coal);box-shadow:6px 6px 0 var(--ink)}
+.mascot-band .mascot-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(1.15);opacity:.55;animation:wsc-drift 11s ease-in-out infinite alternate}
+.mascot-band .mascot-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:wsc-breathe 3.7s ease-in-out infinite,wsc-sway 5.3s ease-in-out infinite}
+.mascot-band::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,246,227,.20) 50%,transparent 58%);transform:translateX(-120%);animation:wsc-shine 7.1s ease-in-out infinite;pointer-events:none}
+.mascot-caption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(13,11,8,.88) 38%);color:#FFF6E3;padding:34px 18px 12px;display:flex;flex-direction:column;gap:2px}
+.mascot-caption b{font-family:"Bungee",sans-serif;color:var(--gold);font-size:clamp(15px,2.6vw,24px);letter-spacing:.04em}
+.mascot-caption span{font-size:clamp(12px,1.8vw,15px);font-weight:700}
+@keyframes wsc-breathe{0%,100%{scale:1}50%{scale:1.016}}
+@keyframes wsc-sway{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes wsc-drift{from{scale:1.04}to{scale:1.12}}
+@keyframes wsc-shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+/* Mascot holding the profile info in the app shell */
+.strip-mascot{height:118px;width:auto;border-radius:14px;border:2px solid #FFF6E3;background:#FFF6E3;object-fit:cover;object-position:top;animation:wsc-breathe 3.7s ease-in-out infinite;flex:none}
+/* Vertical side tabs — same grid at every width */
+.app-body{display:grid;grid-template-columns:minmax(128px,21%) 1fr;gap:16px;align-items:start;width:100%}
+.app-panels{min-width:0}
+.app-panels .panel{margin-top:0}
+.app-tabs.app-side{flex-direction:column;flex-wrap:nowrap;margin-top:0;position:sticky;top:76px}
+.app-tabs.app-side button{flex:none;width:100%;min-width:0;text-align:left;border-radius:14px;white-space:normal}
+@media(max-width:660px){.app-tabs.app-side button{min-width:0}}
+@media(max-width:520px){.app-tabs.app-side button{padding:10px 8px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){
+  .qticker-track,.mascot-band .mascot-fill,.mascot-band .mascot-main,.mascot-band::after,.strip-mascot{animation:none}
+}
