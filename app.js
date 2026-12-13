@@ -859,13 +859,44 @@
     }
     try {
       var rows = await Api.getFamilyLeaderboard(state.token);
+      renderLeague(rows || []);
       var medals = ['🥇', '🥈', '🥉'];
       el.innerHTML = (rows || []).map(function (r, i) {
         return '<tr' + (i === 0 ? ' class="leader-first"' : '') + '><td><b>' + (medals[i] || ('#' + (i + 1))) + '</b></td><td><b>' + esc(r.display_name) + '</b></td><td>' + esc(r.tier) + '</td><td>Level ' + r.level + '</td><td>' + money(r.account_value) + '</td><td>' + (r.discipline_score != null ? r.discipline_score : '—') + '</td><td>' + (r.trader_ready ? '🎓 Yes' : '—') + '</td></tr>';
       }).join('') || '<tr><td colspan="7">No family standings yet — play a level to get on the board.</td></tr>';
     } catch (e) {
       el.innerHTML = '<tr><td colspan="7">Family standings refresh with the next update.</td></tr>';
+      renderLeague(null);
     }
+  }
+
+  // ---------- family league (Awards tab) ----------
+  // The season race on top of the family board: quarterly seasons,
+  // standings = the family board's own rows with league points
+  // (Level x 100 + discipline). No new data, no new server call --
+  // the League presents what the board already proves. Practice
+  // funds only; the League is unpriced by the house ruling.
+  function leagueSeason(d) {
+    var m = d.getMonth(), y = d.getFullYear();
+    if (m >= 2 && m <= 4) return 'Spring ' + y;
+    if (m >= 5 && m <= 7) return 'Summer ' + y;
+    if (m >= 8 && m <= 10) return 'Fall ' + y;
+    return 'Winter ' + (m === 11 ? y + '\u2013' + String(y + 1).slice(2) : (y - 1) + '\u2013' + String(y).slice(2));
+  }
+  function renderLeague(rows) {
+    var el = $('family-league');
+    if (!el) return;
+    var note = $('league-note');
+    if (note) note.textContent = 'Season: ' + leagueSeason(new Date()) + ' — standings are the family board, scored as a league. Coach Tye keeps the table.';
+    if (!rows) {
+      el.innerHTML = '<tr><td colspan="7">League standings refresh with the next update.</td></tr>';
+      return;
+    }
+    var medals = ['🥇', '🥈', '🥉'];
+    el.innerHTML = rows.map(function (r, i) {
+      var pts = (r.level || 0) * 100 + (r.discipline_score != null ? r.discipline_score : 0);
+      return '<tr' + (i === 0 ? ' class="leader-first"' : '') + '><td><b>' + (medals[i] || ('#' + (i + 1))) + '</b></td><td><b>' + esc(r.display_name) + '</b></td><td>' + esc(r.tier) + '</td><td>Level ' + r.level + '</td><td>' + money(r.account_value) + '</td><td>' + (r.discipline_score != null ? r.discipline_score : '—') + '</td><td><b>' + pts + '</b></td></tr>';
+    }).join('') || '<tr><td colspan="7">Season forming — play a level to open the table.</td></tr>';
   }
 
   // ---------- owners portal ----------
