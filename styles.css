@@ -405,12 +405,32 @@ html{scroll-padding-top:76px}
 .qticker-track{display:inline-flex;animation:wsc-scroll 90s linear infinite;will-change:transform}
 .qticker-track span{padding-right:12px}
 @keyframes wsc-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-/* Mascot band — fitted mascot over a cover fill of the same art, full width */
-.mascot-band{position:relative;width:100%;max-width:1120px;margin:14px auto 0;height:min(56vw,540px);min-height:300px;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:var(--coal);box-shadow:6px 6px 0 var(--ink)}
-.mascot-band .mascot-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px) saturate(1.15);opacity:.55;animation:wsc-drift 11s ease-in-out infinite alternate}
-.mascot-band .mascot-main{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:wsc-breathe 3.7s ease-in-out infinite,wsc-sway 5.3s ease-in-out infinite}
-.mascot-band::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,246,227,.20) 50%,transparent 58%);transform:translateX(-120%);animation:wsc-shine 7.1s ease-in-out infinite;pointer-events:none}
-.mascot-caption{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(13,11,8,.88) 38%);color:#FFF6E3;padding:34px 18px 12px;display:flex;flex-direction:column;gap:2px}
+/* Graffiti door wall — layered composition in the house door grammar:
+   painted wall (stock market x hip hop, no mascot/crest baked in) ·
+   sprayed name as its own letter layers · one featured crest layer ·
+   the accepted bull mascot as a cutout layer. Every layer moves on its
+   own timing. Same composition at desktop and phone widths — layers
+   are %-placed so the name, mascot face and crest fit whole at 390px. */
+.door-wall{position:relative;width:100%;max-width:1120px;margin:14px auto 0;height:min(56vw,540px);min-height:320px;border:3px solid var(--ink);border-radius:20px;overflow:hidden;background:#0b0e0a;box-shadow:6px 6px 0 var(--ink)}
+.door-wall .dw-wall-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:blur(16px) brightness(.85) saturate(1.15);animation:wsc-drift 13s ease-in-out infinite alternate}
+.door-wall .dw-wall{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
+.door-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,246,227,.16) 50%,transparent 58%);transform:translateX(-120%);animation:wsc-shine 7.1s ease-in-out infinite;pointer-events:none;z-index:5}
+.dw-name{position:absolute;top:4.5%;left:4%;width:66%;z-index:3;pointer-events:none;font-family:"Rubik Spray Paint","Permanent Marker",cursive;font-weight:400;isolation:isolate}
+.dw-name::before{content:"";position:absolute;inset:-22% -10% -14% -8%;background:radial-gradient(ellipse 78% 88% at 34% 34%,rgba(3,5,3,.8),rgba(3,5,3,0) 74%);z-index:-1}
+.dw-line{display:block;line-height:.98}
+.dw-line span{display:inline-block;animation:dw-letter 3.8s ease-in-out infinite}
+.dw-line span:nth-child(2){animation-delay:.16s}.dw-line span:nth-child(3){animation-delay:.32s}.dw-line span:nth-child(4){animation-delay:.48s}.dw-line span:nth-child(5){animation-delay:.64s}.dw-line span:nth-child(6){animation-delay:.8s}.dw-line span:nth-child(7){animation-delay:.96s}.dw-line span:nth-child(8){animation-delay:1.12s}
+.dw-line1{font-size:clamp(33px,6.2vw,74px);transform:rotate(-2deg);filter:drop-shadow(3px 4px 0 rgba(8,6,3,.85)) drop-shadow(0 0 12px rgba(0,0,0,.7)) drop-shadow(0 12px 22px rgba(0,0,0,.45))}
+.dw-line1 span{background:linear-gradient(180deg,#fff6c9 10%,#ffd94d 55%,#e79a1e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(10,8,4,.9)}
+.dw-line2{font-size:clamp(42px,9.4vw,116px);transform:rotate(1.4deg);filter:drop-shadow(3px 5px 0 rgba(8,6,3,.85)) drop-shadow(0 0 12px rgba(0,0,0,.65)) drop-shadow(0 14px 26px rgba(0,0,0,.5))}
+.dw-line2 span{background:linear-gradient(180deg,#b9ffc9 5%,#3fe07f 52%,#0f9d57);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(6,20,10,.92)}
+@keyframes dw-letter{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(-1.1deg)}}
+.dw-crest{position:absolute;left:3.5%;top:44%;width:clamp(84px,17%,192px);z-index:3;pointer-events:none;animation:dw-crest 4.4s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.dw-crest svg{display:block;width:100%;height:auto}
+@keyframes dw-crest{0%,100%{transform:rotate(-2.4deg) translateY(0)}50%{transform:rotate(2.4deg) translateY(-7px)}}
+.dw-mascot{position:absolute;right:1.5%;bottom:0;height:94%;aspect-ratio:615/920;z-index:2;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55));animation:wsc-breathe 3.7s ease-in-out infinite,wsc-sway 5.3s ease-in-out infinite}
+@media(max-width:520px){.dw-mascot{height:86%}.dw-name{width:61%}.dw-crest{top:46%;width:clamp(78px,24%,120px)}.dw-line1 span{-webkit-text-stroke-width:1.3px}.dw-line2 span{-webkit-text-stroke-width:1.6px}}
+.mascot-caption{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,rgba(13,11,8,.88) 38%);color:#FFF6E3;padding:34px 18px 12px;display:flex;flex-direction:column;gap:2px}
 .mascot-caption b{font-family:"Bungee",sans-serif;color:var(--gold);font-size:clamp(15px,2.6vw,24px);letter-spacing:.04em}
 .mascot-caption span{font-size:clamp(12px,1.8vw,15px);font-weight:700}
 @keyframes wsc-breathe{0%,100%{scale:1}50%{scale:1.016}}
@@ -428,5 +448,5 @@ html{scroll-padding-top:76px}
 @media(max-width:660px){.app-tabs.app-side button{min-width:0}}
 @media(max-width:520px){.app-tabs.app-side button{padding:10px 8px;font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){
-  .qticker-track,.mascot-band .mascot-fill,.mascot-band .mascot-main,.mascot-band::after,.strip-mascot{animation:none}
+  .qticker-track,.dw-wall-fill,.dw-mascot,.dw-crest,.dw-line span,.door-wall::after,.strip-mascot{animation:none}
 }
