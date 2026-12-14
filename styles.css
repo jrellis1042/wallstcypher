@@ -416,18 +416,49 @@ html{scroll-padding-top:76px}
 .door-wall .dw-wall-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:blur(16px) brightness(.85) saturate(1.15);animation:wsc-drift 13s ease-in-out infinite alternate}
 .door-wall .dw-wall{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
 .door-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,246,227,.16) 50%,transparent 58%);transform:translateX(-120%);animation:wsc-shine 7.1s ease-in-out infinite;pointer-events:none;z-index:5}
-.dw-name{position:absolute;top:4.5%;left:3.5%;width:77%;z-index:3;pointer-events:none;font-family:"Rubik Spray Paint","Permanent Marker",cursive;font-weight:400;isolation:isolate}
+.dw-name{position:absolute;top:4.5%;left:3.5%;width:77%;z-index:3;pointer-events:none;font-family:"Bungee","Rubik Spray Paint",sans-serif;font-weight:400;isolation:isolate;letter-spacing:.015em}
 .dw-name::before{content:"";position:absolute;inset:-22% -10% -14% -8%;background:radial-gradient(ellipse 78% 88% at 34% 34%,rgba(3,5,3,.8),rgba(3,5,3,0) 74%);z-index:-1}
 .dw-line{display:block;line-height:.98}
-.dw-line span{display:inline-block;animation:dw-letter 3.8s ease-in-out infinite}
-.dw-line span:nth-child(2){animation-delay:.16s}.dw-line span:nth-child(3){animation-delay:.32s}.dw-line span:nth-child(4){animation-delay:.48s}.dw-line span:nth-child(5){animation-delay:.64s}.dw-line span:nth-child(6){animation-delay:.8s}.dw-line span:nth-child(7){animation-delay:.96s}.dw-line span:nth-child(8){animation-delay:1.12s}
+.dw-line span[data-l]{position:relative;z-index:0;display:inline-block;transform-origin:50% 85%;filter:drop-shadow(.052em .062em 0 #150a20) drop-shadow(.04em .04em 0 rgba(21,10,32,.45));animation:dw-bob var(--bd,3.4s) ease-in-out var(--bdl,0s) infinite,dw-pop 13s linear var(--pdl,0s) infinite}
+.dw-line span.dw-sp{display:inline-block}
+.dw-line span[data-l]::after{content:attr(data-l);position:absolute;left:0;top:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(255,255,255,.28) 34%,rgba(255,255,255,0) 52%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .dw-line1{font-size:clamp(37px,7vw,86px);transform:rotate(-2deg);filter:drop-shadow(3px 4px 0 rgba(8,6,3,.85)) drop-shadow(0 0 12px rgba(0,0,0,.7)) drop-shadow(0 12px 22px rgba(0,0,0,.45))}
-.dw-line1 span{background:linear-gradient(180deg,#fff6c9 10%,#ffd94d 55%,#e79a1e);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(10,8,4,.9)}
+.dw-line1 span[data-l]{background:linear-gradient(180deg,#fff3b0 4%,#ffd94d 46%,#ff9d1c 78%,#e06f00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2.6px #12081f}
 .dw-line2{font-size:clamp(47px,10.8vw,134px);transform:rotate(1.4deg);filter:drop-shadow(3px 5px 0 rgba(8,6,3,.85)) drop-shadow(0 0 12px rgba(0,0,0,.65)) drop-shadow(0 14px 26px rgba(0,0,0,.5))}
-.dw-line2 span{background:linear-gradient(180deg,#b9ffc9 5%,#3fe07f 52%,#0f9d57);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2px rgba(6,20,10,.92)}
-@keyframes dw-letter{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-4px) rotate(-1.1deg)}}
+.dw-line2 span[data-l]{background:linear-gradient(180deg,#d2ffe0 2%,#4be37f 42%,#12b76a 74%,#067647);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #0a1410}
+@keyframes dw-bob{0%,100%{transform:translateY(var(--by,0px)) rotate(var(--br,0deg))}50%{transform:translateY(calc(var(--by,0px) - 4px)) rotate(calc(var(--br,0deg) - 1.3deg))}}
+@keyframes dw-pop{0%{scale:1}1.7%{scale:1.24}3.4%{scale:1}100%{scale:1}}
 .dw-mascot{position:absolute;right:1%;bottom:0;height:99%;aspect-ratio:615/920;z-index:2;background-size:contain;background-repeat:no-repeat;background-position:center bottom;filter:drop-shadow(0 12px 24px rgba(0,0,0,.55));animation:wsc-breathe 3.7s ease-in-out infinite,wsc-sway 5.3s ease-in-out infinite}
-@media(max-width:520px){.dw-mascot{height:97%}.dw-name{width:73%}.dw-line1 span{-webkit-text-stroke-width:1.3px}.dw-line2 span{-webkit-text-stroke-width:1.6px}}
+@media(max-width:520px){.dw-mascot{height:97%}.dw-name{width:73%}.dw-line1 span[data-l]{-webkit-text-stroke-width:1.6px}.dw-line2 span[data-l]{-webkit-text-stroke-width:1.9px}}
+/* Draped gold chain — ONE chain across the top-left corner, built of
+   individual links; each link sways on its own duration with a sequential
+   delay so the sway travels down the drape. */
+.dw-chain{position:absolute;left:-6px;top:-4px;width:min(64%,660px);height:auto;z-index:2;pointer-events:none;overflow:visible}
+.dw-link{transform-box:fill-box;transform-origin:50% 12%;animation:dw-linksway var(--ld,2.8s) ease-in-out var(--ldl,0s) infinite}
+.dw-link ellipse{fill:rgba(20,12,2,.18);stroke-width:3.4;filter:drop-shadow(0 1px 1px rgba(0,0,0,.65))}
+@keyframes dw-linksway{0%,100%{transform:rotate(5.5deg)}50%{transform:rotate(-5.5deg)}}
+/* Animated chart painted into the wall's chart zone: 12 individual
+   candlesticks (each grows/settles + flickers on its own timing) and the
+   gold market arrow drawing itself up through them, pulsing at its head. */
+.dw-chart{position:absolute;left:1.5%;bottom:15%;width:57%;height:42%;z-index:1;pointer-events:none;overflow:visible;mix-blend-mode:screen;opacity:.96}
+.dw-cd{transform-box:fill-box;transform-origin:50% 100%;animation:dw-candle var(--cdd,3s) ease-in-out var(--cdl,0s) infinite}
+.dw-cd .dw-wick{stroke:currentColor;stroke-width:3.4;stroke-linecap:round}
+.dw-cd .dw-cbody{fill:currentColor;filter:drop-shadow(0 0 5px currentColor);animation:dw-flick var(--cdd,3s) ease-in-out var(--cdl,0s) infinite}
+@keyframes dw-candle{0%,100%{transform:scaleY(.84)}45%{transform:scaleY(1.05)}62%{transform:scaleY(.96)}}
+@keyframes dw-flick{0%,100%{opacity:.8}50%{opacity:1}}
+.dw-arrow-line{fill:none;stroke:#f5c542;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;filter:drop-shadow(0 0 6px rgba(245,197,66,.85));animation:dw-draw 6s ease-in-out infinite}
+@keyframes dw-draw{0%{stroke-dashoffset:100;opacity:0}6%{opacity:1}40%{stroke-dashoffset:0;opacity:1}85%{stroke-dashoffset:0;opacity:1}96%,100%{stroke-dashoffset:0;opacity:0}}
+.dw-arrow-head{fill:#f5c542;opacity:0;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 7px rgba(245,197,66,.9));animation:dw-headpulse 6s ease-in-out infinite}
+@keyframes dw-headpulse{0%,34%{opacity:0;transform:scale(.5)}43%{opacity:1;transform:scale(1.3)}54%{transform:scale(1)}85%{opacity:1}96%,100%{opacity:0;transform:scale(1)}}
+.dw-arrow-pulse{fill:none;stroke:#f5c542;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center;animation:dw-tipulse 6s ease-out infinite}
+@keyframes dw-tipulse{0%,42%{opacity:0;transform:scale(.4)}50%{opacity:.85}72%,100%{opacity:0;transform:scale(2.8)}}
+/* The crest in the bull's hands — light only, no second crest: a gold
+   shimmer parented to the mascot layer, clipped to the held shield's
+   silhouette and measured onto its position in the art (left 26%,
+   top 39.2%, 33.5% x 25.8% of the 615x920 cutout), so it rides his
+   breathing and sway exactly. */
+.dw-crest-shine{position:absolute;left:26%;top:39.2%;width:33.5%;height:25.8%;z-index:2;pointer-events:none;clip-path:polygon(50% 0%,93% 7%,89% 54%,50% 100%,11% 54%,7% 7%);background:linear-gradient(115deg,transparent 30%,rgba(255,241,196,.55) 50%,transparent 70%);background-size:280% 100%;background-position:130% 0;opacity:0;animation:dw-crestshine 6.5s ease-in-out infinite}
+@keyframes dw-crestshine{0%,56%{opacity:0;background-position:130% 0}64%{opacity:.9}80%{opacity:.9;background-position:-45% 0}88%,100%{opacity:0;background-position:-45% 0}}
 .mascot-caption{position:absolute;left:0;right:0;bottom:0;z-index:4;background:linear-gradient(transparent,rgba(13,11,8,.88) 38%);color:#FFF6E3;padding:34px 18px 12px;display:flex;flex-direction:column;gap:2px}
 .mascot-caption b{font-family:"Bungee",sans-serif;color:var(--gold);font-size:clamp(15px,2.6vw,24px);letter-spacing:.04em}
 .mascot-caption span{font-size:clamp(12px,1.8vw,15px);font-weight:700}
@@ -446,5 +477,7 @@ html{scroll-padding-top:76px}
 @media(max-width:660px){.app-tabs.app-side button{min-width:0}}
 @media(max-width:520px){.app-tabs.app-side button{padding:10px 8px;font-size:12.5px}}
 @media(prefers-reduced-motion:reduce){
-  .qticker-track,.dw-wall-fill,.dw-mascot,.dw-line span,.door-wall::after,.strip-mascot{animation:none}
+  .qticker-track,.dw-wall-fill,.dw-mascot,.dw-line span,.dw-line span[data-l],.dw-link,.dw-cd,.dw-cd .dw-cbody,.dw-arrow-line,.dw-arrow-head,.dw-arrow-pulse,.dw-crest-shine,.door-wall::after,.strip-mascot{animation:none}
+  .dw-arrow-line{stroke-dashoffset:0;opacity:1}
+  .dw-arrow-head{opacity:1}
 }
