@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wall St. Cypher — Stocks &amp; Bars</title>
-<meta name="description" content="Wall St. Cypher: a stock trading game that runs the whole history of hip-hop — from the Bronx in 1973 to today — for kids and adults. Practice funds only — no real money, ever.">
+<meta name="description" content="Wall St. Cypher: a stock trading game that runs the whole history of hip-hop — from the Bronx in 1973 to today — for kids and adults. Practice funds only — plus the monthly Cypher Crown, a free skill contest whose $100 Reward Credit arms when the month is funded, is won never bought, and transfers into real money.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Shade&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,800&family=Permanent+Marker&family=Rubik+Spray+Paint&display=swap" rel="stylesheet">
@@ -180,6 +180,7 @@
       <button type="button" data-tab="livedesk" aria-pressed="false">📈 Live Desk <span class="badge" id="live-badge">Locked</span></button>
       <button type="button" data-tab="wallet" aria-pressed="false">💰 Wallet</button>
       <button type="button" data-tab="awards" aria-pressed="false">🏆 Awards</button>
+      <button type="button" data-tab="arena" aria-pressed="false">🏟️ Arena</button>
     </div>
     <div class="app-panels">
 
@@ -267,6 +268,8 @@
         <div>
           <span class="small">PRACTICE BALANCE</span>
           <div class="wallet-bal" id="wallet-balance">$0.00</div>
+          <div class="feed-item" id="my-rank-pin" style="margin-top:10px"><div>🏟️ Arena rank loads with your House Game.</div></div>
+          <div class="feed-item" id="reward-credit" style="margin-top:10px"><div>🏆 Reward Credit: $0.00 — won, never bought. Win the monthly Cypher Crown to earn it.</div></div>
           <p class="small" id="wallet-cap">Deposit cap: —</p>
           <div class="preset-row">
             <button type="button" data-amt="25">$25</button>
@@ -307,6 +310,61 @@
       <h3 style="margin-top:16px">🏆 Family Leaderboard</h3>
       <p class="sub">Family only — ranked by level, then practice account value, then discipline score.</p>
       <div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>Tier</th><th>Level</th><th>Practice account</th><th>Discipline</th><th>Trader Ready</th></tr></thead><tbody id="family-leaderboard"></tbody></table></div>
+    </section>
+    <!-- ARENA (W1-W6, Dec 15 2026) -->
+    <section class="panel screen" id="tab-arena">
+      <h2>🏟️ The Arena — Games, Boards &amp; The Cypher Crown</h2>
+      <p class="sub">Every new player is auto-enrolled in the always-running House Game — nobody enters an empty room. New games start with the standard <b>$100,000 practice stack</b>. The play stack and coins are practice funds and in-game currency only. One exception, won never bought: the Cypher Crown's <b>$100 Reward Credit</b> — it arms when the contest month is funded, and then transfers into real money or stays in the game; in unfunded months the Crown runs for the title and the board. Nothing in this game is sold — no deposits, no buy-ins.</p>
+      <div class="feed-item"><div id="arena-my">Your House Game loads on sign-in.</div></div>
+      <h3 style="margin-top:16px">🏆 Leaderboard — ranked by % return (W1)</h3>
+      <div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>% Return</th></tr></thead><tbody id="arena-board"></tbody></table></div>
+      <p class="small" id="arena-footer"></p>
+      <h3 style="margin-top:16px">🎮 Games &amp; Host Rulebook (W2/W3)</h3>
+      <div id="arena-games"></div>
+      <h4 style="margin-top:12px">Host a private game — set your rules</h4>
+      <label for="game-name">Game name</label><input type="text" id="game-name" maxlength="40" placeholder="e.g. Family Friday League">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <div><label for="game-start">Start date</label><input type="date" id="game-start"></div>
+        <div><label for="game-end">End date</label><input type="date" id="game-end"></div>
+        <div><label for="game-cash">Starting cash (practice $)</label><input type="number" id="game-cash" value="100000" min="100" step="100"></div>
+        <div><label for="game-invite">Entry</label><select id="game-invite"><option value="public">Public</option><option value="invite">Invite-only</option></select></div>
+      </div>
+      <label style="display:block;margin-top:8px"><input type="checkbox" id="game-margin"> Margin on</label>
+      <label style="display:block"><input type="checkbox" id="game-shorts"> Shorts on</label>
+      <button type="button" class="btn" id="btn-create-game" style="margin-top:10px">Create private game</button>
+      <div class="msg" id="game-msg"></div>
+      <p class="small">Private leagues are <b>bragging-rights only</b> — no prizes in private leagues.</p>
+      <h3 style="margin-top:16px">👑 Monthly Contest — <span id="contest-name">This month</span> (W4)</h3>
+      <p class="sub"><b id="contest-prize">The Cypher Crown — this month runs for the title and the board. The $100 Reward Credit arms when the month is funded.</b></p>
+      <p class="sub" id="contest-champion"></p>
+      <div class="feed-item"><div id="contest-entry">Crown entry status loads on sign-in.</div></div>
+      <p class="small">In a funded month, the champion's $100 Reward Credit lands in their Reward Credit balance in the Wallet after the house audit — visibly separate from the $100,000 play stack. From there it can be transferred into real money: file a transfer request in the Wallet, the house verifies identity, and pays out manually within 14 days of verification. Reward Credit is won only — it is never sold, never bought, and there are no deposits or buy-ins. <a href="#crown-rules">Read the official Crown rules</a>.</p>
+      <div style="overflow:auto"><table class="owner-table"><thead><tr><th>#</th><th>Player</th><th>% Return</th></tr></thead><tbody id="contest-board"></tbody></table></div>
+      <div id="crown-rules" style="margin-top:16px">
+        <h4>📜 The Cypher Crown — Official Rules</h4>
+        <p class="small">The Cypher Crown is a free skill contest operated by Nocturnal Holdings / Wall St. Cypher. No purchase necessary. Void where prohibited. Official rules govern; provisional standings are subject to audit.</p>
+        <ul class="small" style="text-align:left;line-height:1.55">
+          <li><b>The prize.</b> One monthly champion receives <b>$100 in Cypher Reward Credit</b> and the Cypher Crown title on the board — in a month the house has funded (see Funding, below). Reward Credit is separate from the $100,000 play stack. It can only be won. It cannot be bought, deposited, topped up, or transferred between players.</li>
+          <li><b>No purchase.</b> No purchase, deposit, subscription, or entry fee is required or accepted.</li>
+          <li><b>How the champion is decided.</b> Each monthly contest uses a standardized $100,000 starting stack and ranks eligible entrants by percentage return for that contest period. Contest start and end dates and times (Eastern) are published before entry opens. Rules do not change mid-contest.</li>
+          <li><b>Entry closes after the third trading day</b> of the contest period, so nobody can join late with hindsight.</li>
+          <li><b>Qualification.</b> To qualify for the prize, an entrant must make at least <b>10 trades</b>, spread across at least <b>5 distinct trading days</b> and at least <b>3 distinct securities</b>. The Crown is a trading contest, not a single lucky ticket.</li>
+          <li><b>Ties</b> break first by smaller maximum drawdown, then by earlier qualification time. If still tied, the credit splits equally.</li>
+          <li><b>Data.</b> Market data may be delayed; the delay is disclosed on the board. Trades execute at the game's published pricing rules. Pricing errors and exploited data defects do not count.</li>
+          <li><b>Eligibility.</b> One entry per person. Entrants must be 18 or older and legally eligible where they live. The house may restrict territories where a skill contest with a cash-convertible prize is not permitted. House staff, agents, and anyone with non-public game information cannot win the Crown.</li>
+          <li><b>Fair play.</b> Collusion, account sharing, duplicate, shared, automated, or scripted accounts, bots, exploiting bugs or stale prices, and any attempt to manufacture return outside normal play disqualify the entrant and forfeit the prize.</li>
+          <li><b>Audit.</b> Standings are provisional until a house audit of up to 3 business days after the contest ends. The audit checks identity uniqueness, qualification, and fair-play compliance before credit is issued.</li>
+          <li><b>Funding.</b> The Crown runs for the title and the board every month. The $100 Reward Credit is awarded only in a month whose prize the house has funded and set aside; the prize line on this board states the month's funding state. The prize is never announced ahead of the money that pays it.</li>
+          <li><b>Transfer to real money.</b> The champion may keep the credit in the game or request a transfer of the full $100 into real money from the Wallet. A transfer request requires identity verification matching the winning account. Payout is made within 14 days after verification is complete, by a house-approved payment method.</li>
+          <li><b>Credit terms.</b> Reward Credit does not expire while the account remains in good standing. Credit obtained by fraud or rule violation is void.</li>
+          <li><b>Taxes.</b> The winner is responsible for any taxes. The house tracks cumulative prizes per winner and collects tax information and reports when the law then in effect requires it.</li>
+        </ul>
+      </div>
+      <h3 style="margin-top:16px">📖 Learn-to-Earn (W5)</h3>
+      <p class="sub">Short lessons between trades. Right answers earn Cypher Coins and badges — in-game currency only. Wrong answers cost a heart; hearts regenerate 1 every 30 minutes.</p>
+      <div id="arena-lessons"></div>
+      <h3 style="margin-top:16px">🪞 Copy-a-Leader (W6)</h3>
+      <div id="arena-leaders"></div>
     </section>
     </div>
     </div>
@@ -451,6 +509,7 @@
 <script src="config.js"></script>
 <script src="api.js"></script>
 <script src="app.js"></script>
+<script src="cypher-games.js"></script>
 <script src="pattern.js"></script>
 </body>
 </html>

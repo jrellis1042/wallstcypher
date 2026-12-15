@@ -243,6 +243,7 @@
     $('pf-face').textContent = p.tier === 'Little Legends' ? '🌟' : '🎤';
     renderStart();
     renderMap(); renderAwards(); renderWallet();
+    try { if (window.WSCGames) WSCGames.onSession(state.profile, state.wallet); } catch (e) { /* Arena is additive — never break the game */ }
     var badge = $('live-badge');
     if (pr.level >= 25) { badge.textContent = 'Open'; badge.classList.add('open'); }
     else { badge.textContent = '🔒 Lvl 25'; badge.classList.remove('open'); }
@@ -388,6 +389,7 @@
       state.levelTraded = true; updateCompleteBtn();
       showMsg('lvl-msg', (side === 'buy' ? 'Bought ' : 'Sold ') + r.qty + ' ' + lv.ticker + ' at ' + money(r.price) + ' (practice). Balance ' + money(r.balance) + '.', true);
       logLine((side === 'buy' ? 'Bought ' : 'Sold ') + r.qty + ' ' + lv.ticker + ' @ ' + money(r.price));
+      try { if (window.WSCGames) WSCGames.onTrade({ ticker: lv.ticker, side: side, qty: r.qty, price: r.price }); } catch (e) {}
       logEvent('trade', { desk: 'trade_floor', ticker: lv.ticker, side: side, qty: state.lvlQty, simulated: true });
     } catch (e) { showMsg('lvl-msg', tradeError(e.message), false); }
   }
@@ -464,7 +466,7 @@
     document.querySelectorAll('.app-tabs button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
     });
-    ['map', 'tradefloor', 'livedesk', 'wallet', 'awards'].forEach(function (t) {
+    ['map', 'tradefloor', 'livedesk', 'wallet', 'awards', 'arena'].forEach(function (t) {
       $('tab-' + t).classList.toggle('show', t === tab);
     });
     logEvent('screen_view', { screen: tab });
@@ -472,6 +474,7 @@
     if (tab === 'livedesk') loadLive();
     if (tab === 'wallet') renderWallet();
     if (tab === 'awards') renderAwards();
+    if (tab === 'arena' && window.WSCGames) WSCGames.render();
     if (tab === 'map') renderMap();
   }
 
@@ -643,6 +646,7 @@
       await refreshSession(); renderSim(); renderSimDetail();
       showMsg('sim-msg', (side === 'buy' ? 'Bought ' : 'Sold ') + r.qty + ' ' + sym + ' at ' + money(r.price) + ' (SIMULATED PRACTICE). Balance ' + money(r.balance) + '.' + (stop ? ' Stop noted at ' + money(stop) + ' — set it on a Live Desk order to lock it in.' : ''), true);
       logEvent('trade', { desk: 'trade_floor', ticker: sym, side: side, qty: state.simQty, simulated: true });
+      try { if (window.WSCGames) WSCGames.onTrade({ ticker: sym, side: side, qty: r.qty, price: r.price }); } catch (e) {}
     } catch (e) { showMsg('sim-msg', tradeError(e.message), false); }
   }
 
@@ -774,6 +778,7 @@
         (r.filled_price != null ? ' filled at ' + money(r.filled_price) + ' (real price)' : ' — open, waiting on the real price') +
         '. Balance ' + money(r.balance) + '.', true);
       logEvent('trade', { desk: 'live', ticker: sym, side: side, order_type: type, qty: state.liveQty, simulated: false });
+      try { if (window.WSCGames && r.filled_price != null) WSCGames.onTrade({ ticker: sym, side: side, qty: r.qty, price: r.filled_price }); } catch (e) {}
     } catch (e) { showMsg('live-msg', tradeError(e.message), false); }
   }
   function renderSessionOrders() {
