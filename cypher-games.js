@@ -53,7 +53,7 @@
 
   // House seed leaders (W1/W6 furniture). Labelled House in every render.
   var HOUSE = [
-    { id: 'house-bull', name: 'House Bull', house: true, baseReturn: 18.42, risk: 8, drawdown: -12.4, followers: 214, tickers: ['NVDA', 'AAPL'] },
+    { id: 'house-bull', name: 'Marlo The Bull', house: true, baseReturn: 18.42, risk: 8, drawdown: -12.4, followers: 214, tickers: ['NVDA', 'AAPL'] },
     { id: 'house-sage', name: 'House Sage', house: true, baseReturn: 12.75, risk: 4, drawdown: -5.1, followers: 168, tickers: ['MSFT', 'GOOGL'] },
     { id: 'house-panther', name: 'House Panther', house: true, baseReturn: 9.31, risk: 6, drawdown: -8.7, followers: 121, tickers: ['AMZN', 'META'] },
     { id: 'house-owl', name: 'House Owl', house: true, baseReturn: 5.08, risk: 3, drawdown: -3.9, followers: 87, tickers: ['AAPL', 'MSFT'] },
