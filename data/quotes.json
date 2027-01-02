@@ -1,6 +1,6 @@
 {
-  "asOf": "2027-01-01T20:44:44.089Z",
-  "marketState": "REGULAR",
+  "asOf": "2027-01-02T01:43:47.257Z",
+  "marketState": "CLOSED",
   "tickers": {
     "AAPL": {
       "price": 337.33,
